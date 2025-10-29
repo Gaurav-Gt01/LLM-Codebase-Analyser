@@ -1,0 +1,35 @@
+/* Custom styles to match the dark theme */
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.tab-button {
+    @apply py-2 px-4 font-medium text-gray-500 border-b-2 border-transparent;
+}
+
+.tab-button.active {
+    @apply text-blue-400 border-blue-400;
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active-content {
+    display: block;
+}
+
+/* We must set the mermaid theme to dark */
+.mermaid {
+    background-color: #1F2937; /* bg-gray-800 */
+}
+
+/* Loading Overlay */
+#loading-overlay {
+    @apply fixed inset-0 z-50 flex flex-col items-center justify-center bg-gray-900 bg-opacity-80;
+}
+
+.spinner {
+    @apply w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin;
+}
+

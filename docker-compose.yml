@@ -1,0 +1,46 @@
+# This file launches all 3 services: Joern, Backend, and Frontend
+services:
+  # 1. The Joern CPG Server
+  joern:
+    image: ghcr.io/joernio/joern:nightly
+    container_name: joern_server
+    command: joern --server --server-host 0.0.0.0
+    ports:
+      - "8080:8080" # Exposed *only* to other docker containers
+    volumes:
+      # /uploads from our project root is mapped to /code inside Joern
+      - ./uploads:/code
+      # Persist CPGs
+      - ./joern/cpg_storage:/root/.joern_tmp/projects
+    tty: true
+    stdin_open: true
+
+  # 2. Our Python/FastAPI Backend
+  backend:
+    build: ./backend  # Tells Docker to build from the backend/Dockerfile
+    container_name: backend_server
+    ports:
+      - "8000:8000" # Exposes our API to the host machine
+    volumes:
+      # Map uploads so our API can save files to it
+      - ./uploads:/app/uploads
+      # Map the source code for auto-reloading (development)
+      - ./backend:/app 
+    environment:
+      # This is CRITICAL. Pass your API key to the container.
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+    depends_on:
+      - joern # Tells Docker to start Joern *before* starting the backend
+
+  # 3. Our Nginx Frontend Server
+  frontend:
+    image: nginx:alpine
+    container_name: frontend_server
+    ports:
+      - "8081:80" # We will access the app at http://localhost:8081
+    volumes:
+      # Serves the static files from our frontend directory
+      - ./frontend:/usr/share/nginx/html
+    depends_on:
+      - backend # Wait for the backend to be ready
+
